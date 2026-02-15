@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Undercovered</title>
+
 <style>
   body {
     font-family: Arial, sans-serif;
@@ -13,8 +14,8 @@
     justify-content: center;
     align-items: center;
     height: 100vh;
-    text-align: center;
     margin: 0;
+    text-align: center;
   }
 
   .container {
@@ -49,21 +50,46 @@
 
 <div class="container" id="app"></div>
 
+<!-- WORD FILES -->
+<script src="words-en.js"></script>
+<script src="words-es.js"></script>
+
 <script>
+
 let language = null;
 let playerCount = 0;
 let currentPlayer = 1;
 let imposterIndex = null;
-let word = "";
+let wordPool = [];
+let currentWord = "";
 
-const wordsEN = [
-  "Ocean", "Pizza", "Moon", "Jungle", "Secret", "Camera", "Castle", "Shadow"
-];
+/* ---------- SHUFFLE FUNCTION ---------- */
 
-const wordsES = [
-  "Asado", "Chamuyo", "Bondi", "Mate", "Choripán",
-  "Luna", "Secreto", "Cámara", "Castillo"
-];
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+/* ---------- INITIALIZE WORD POOL ---------- */
+
+function initializeWordPool() {
+  const baseWords = language === "en" ? wordsEN : wordsES;
+  wordPool = shuffle([...baseWords]);
+}
+
+/* ---------- GET NEXT WORD (NO REPEAT UNTIL EMPTY) ---------- */
+
+function getNextWord() {
+  if (wordPool.length === 0) {
+    initializeWordPool();
+  }
+  return wordPool.pop();
+}
+
+/* ---------- LANGUAGE SCREEN ---------- */
 
 function showLanguageScreen() {
   document.getElementById("app").innerHTML = `
@@ -78,82 +104,100 @@ function setLanguage(lang) {
   showPlayerSelect();
 }
 
+/* ---------- PLAYER SELECT ---------- */
+
 function showPlayerSelect() {
   document.getElementById("app").innerHTML = `
     <h1>${language === "en" ? "How many players?" : "¿Cuántos jugadores?"}</h1>
-    <input type="number" id="players" min="2" max="12" />
+    <input type="number" id="players" min="2" max="18" />
     <button onclick="startGame()">
-      ${language === "en" ? "Start" : "Empezar"}
+      ${language === "en" ? "Start Operation" : "Iniciar operación"}
     </button>
   `;
 }
 
+/* ---------- START GAME ---------- */
+
 function startGame() {
   playerCount = parseInt(document.getElementById("players").value);
-  if (playerCount < 2 || playerCount > 12) {
-    alert(language === "en" ? "Choose between 2 and 12 players" : "Elegí entre 2 y 12 jugadores");
+
+  if (playerCount < 2 || playerCount > 18) {
+    alert(language === "en" ? 
+      "Choose between 2 and 18 players" : 
+      "Elegí entre 2 y 18 jugadores"
+    );
     return;
   }
 
+  initializeWordPool();
+  startNewRound();
+}
+
+/* ---------- NEW ROUND ---------- */
+
+function startNewRound() {
   currentPlayer = 1;
   imposterIndex = Math.floor(Math.random() * playerCount) + 1;
-
-  const words = language === "en" ? wordsEN : wordsES;
-  word = words[Math.floor(Math.random() * words.length)];
-
+  currentWord = getNextWord();
   showRevealScreen();
 }
 
+/* ---------- REVEAL SCREEN ---------- */
+
 function showRevealScreen() {
   document.getElementById("app").innerHTML = `
-    <h1>
-      ${language === "en" ? "Player" : "Jugador"} ${currentPlayer}
-    </h1>
-    <button onclick="revealWord()">
+    <h1>${language === "en" ? "Player" : "Jugador"} ${currentPlayer}</h1>
+    <button onclick="revealRole()">
       ${language === "en" ? "Tap to see your role" : "Tocá para ver tu rol"}
     </button>
   `;
 }
 
-function revealWord() {
-  let displayWord = "";
+function revealRole() {
+  let displayText = "";
 
   if (currentPlayer === imposterIndex) {
-    displayWord = language === "en" ? "You are the Imposter 😈" : "Sos el infiltrado 😈";
+    displayText = language === "en" ?
+      "You are the Imposter 😈" :
+      "Sos el infiltrado 😈";
   } else {
-    displayWord = word;
+    displayText = currentWord;
   }
 
   document.getElementById("app").innerHTML = `
-    <h1>${displayWord}</h1>
+    <h1>${displayText}</h1>
     <button onclick="nextPlayer()">
       ${language === "en" ? "Hide & Pass" : "Ocultar y pasar"}
     </button>
   `;
 }
 
+/* ---------- NEXT PLAYER ---------- */
+
 function nextPlayer() {
   if (currentPlayer < playerCount) {
     currentPlayer++;
     showRevealScreen();
   } else {
-    showEndScreen();
+    showRoundEnd();
   }
 }
 
-function showEndScreen() {
+/* ---------- END ROUND ---------- */
+
+function showRoundEnd() {
   document.getElementById("app").innerHTML = `
-    <h1>
-      ${language === "en" ? "All roles assigned!" : "¡Roles asignados!"}
-    </h1>
-    <button onclick="showLanguageScreen()">
-      ${language === "en" ? "Play Again" : "Jugar de nuevo"}
+    <h1>${language === "en" ? "All roles assigned!" : "¡Roles asignados!"}</h1>
+    <button onclick="startNewRound()">
+      ${language === "en" ? "New Round" : "Nueva ronda"}
     </button>
   `;
 }
 
-showLanguageScreen();
-</script>
+/* ---------- INIT ---------- */
 
+showLanguageScreen();
+
+</script>
 </body>
 </html>
