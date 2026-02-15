@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Undercovered</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #0F1B2A;
+    color: #D8C7A1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    margin: 0;
+  }
+
+  .container {
+    width: 90%;
+    max-width: 400px;
+  }
+
+  button {
+    background-color: #7B1E1E;
+    color: white;
+    border: none;
+    padding: 15px;
+    margin: 10px 0;
+    width: 100%;
+    font-size: 18px;
+    border-radius: 8px;
+  }
+
+  input {
+    padding: 10px;
+    font-size: 18px;
+    width: 100%;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+let language = null;
+let playerCount = 0;
+let currentPlayer = 1;
+let imposterIndex = null;
+let word = "";
+
+const wordsEN = [
+  "Ocean", "Pizza", "Moon", "Jungle", "Secret", "Camera", "Castle", "Shadow"
+];
+
+const wordsES = [
+  "Asado", "Chamuyo", "Bondi", "Mate", "Choripán",
+  "Luna", "Secreto", "Cámara", "Castillo"
+];
+
+function showLanguageScreen() {
+  document.getElementById("app").innerHTML = `
+    <h1>Undercovered</h1>
+    <button onclick="setLanguage('en')">English</button>
+    <button onclick="setLanguage('es')">Español 🇦🇷</button>
+  `;
+}
+
+function setLanguage(lang) {
+  language = lang;
+  showPlayerSelect();
+}
+
+function showPlayerSelect() {
+  document.getElementById("app").innerHTML = `
+    <h1>${language === "en" ? "How many players?" : "¿Cuántos jugadores?"}</h1>
+    <input type="number" id="players" min="2" max="12" />
+    <button onclick="startGame()">
+      ${language === "en" ? "Start" : "Empezar"}
+    </button>
+  `;
+}
+
+function startGame() {
+  playerCount = parseInt(document.getElementById("players").value);
+  if (playerCount < 2 || playerCount > 12) {
+    alert(language === "en" ? "Choose between 2 and 12 players" : "Elegí entre 2 y 12 jugadores");
+    return;
+  }
+
+  currentPlayer = 1;
+  imposterIndex = Math.floor(Math.random() * playerCount) + 1;
+
+  const words = language === "en" ? wordsEN : wordsES;
+  word = words[Math.floor(Math.random() * words.length)];
+
+  showRevealScreen();
+}
+
+function showRevealScreen() {
+  document.getElementById("app").innerHTML = `
+    <h1>
+      ${language === "en" ? "Player" : "Jugador"} ${currentPlayer}
+    </h1>
+    <button onclick="revealWord()">
+      ${language === "en" ? "Tap to see your role" : "Tocá para ver tu rol"}
+    </button>
+  `;
+}
+
+function revealWord() {
+  let displayWord = "";
+
+  if (currentPlayer === imposterIndex) {
+    displayWord = language === "en" ? "You are the Imposter 😈" : "Sos el infiltrado 😈";
+  } else {
+    displayWord = word;
+  }
+
+  document.getElementById("app").innerHTML = `
+    <h1>${displayWord}</h1>
+    <button onclick="nextPlayer()">
+      ${language === "en" ? "Hide & Pass" : "Ocultar y pasar"}
+    </button>
+  `;
+}
+
+function nextPlayer() {
+  if (currentPlayer < playerCount) {
+    currentPlayer++;
+    showRevealScreen();
+  } else {
+    showEndScreen();
+  }
+}
+
+function showEndScreen() {
+  document.getElementById("app").innerHTML = `
+    <h1>
+      ${language === "en" ? "All roles assigned!" : "¡Roles asignados!"}
+    </h1>
+    <button onclick="showLanguageScreen()">
+      ${language === "en" ? "Play Again" : "Jugar de nuevo"}
+    </button>
+  `;
+}
+
+showLanguageScreen();
+</script>
+
+</body>
+</html>
